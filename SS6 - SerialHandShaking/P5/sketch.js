@@ -33,7 +33,7 @@ let lastSent = '';
 
 function setup()
 {
-  createCanvas(1920, 1080);
+  createCanvas(windowWidth, windowHeight);
   angleMode(DEGREES);
   textAlign(CENTER, CENTER);
   textSize(24);
@@ -109,7 +109,7 @@ function draw()
     fill(255);
     noStroke();
     text("Unity Games Control Test (press both buttons to start)", width/2, height/4);
-    text("Left Button Fires || Righ Button Reloads", width/2, height/4 + 50);
+    text("Left Button Fires ---- Right Button Reloads", width/2, height/4 + 50);
 
     // both buttons pressed: start the game
     if (comboPressed)
