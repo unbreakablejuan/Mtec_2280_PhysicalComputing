@@ -9,6 +9,7 @@ const int buttonPin_1 = 41;
 const int buttonPin_2 = 42;
 const int buttonPin_3 = 38;
 const int buttonPin_4 = 37;
+
  
 const int sendInterval = 30;  // ms between data lines
  
@@ -16,6 +17,10 @@ const int sendInterval = 30;  // ms between data lines
 const int ledPin1 = 4;
 const int ledPin2 = 5;
 const int ledPin3 = 6;
+const int fanLeft = 7;
+int fanLeftSpeed = 0;
+const int fanRight = 8;
+int fanRightSpeed = 0;
  
 // ButtonState is set to off
 bool buttonState_1 = 0;
@@ -35,8 +40,9 @@ int servo1Pin = 40;
 int servo2Pos = 0;
 int servo2Pin = 39;
  
-int fanLeft = 7;
-int fanRight = 8;
+const int pwm_frequency = 25000; // SET THE PWM FREQUENCY TO RECOMMENDED 25KHZ
+const int pwm_resolution = 8;    // SET PWM RESOLUTION
+
  
 char unityString [40];
  
@@ -53,6 +59,10 @@ void setup()
   pinMode(buttonPin_2, INPUT_PULLUP);
   pinMode(buttonPin_3, INPUT_PULLUP);
   pinMode(buttonPin_4, INPUT_PULLUP);
+  ledcAttach(fanLeft, pwm_frequency, pwm_resolution);
+  ledcWrite(fanLeft, 0);
+  ledcAttach(fanRight, pwm_frequency, pwm_resolution);
+  ledcWrite(fanRight, 0);
   pinMode(ledPin1, OUTPUT);
   pinMode(ledPin2, OUTPUT);
   pinMode(ledPin3, OUTPUT);
@@ -92,8 +102,9 @@ if (linkAlive && millis() - lastUpdateTime > 500)
   linkAlive = false;
   servo1Pos = 90;
   myservo.write(servo1Pos);
-  fanLeft = 0;     // fans get switched off here once they are wired
-  fanRight = 0;
+  fanLeftSpeed = 0;
+  fanRightSpeed = 0;
+  setFanSpeed();
 }
  
 if(millis() - lastSendTime >= sendInterval)
@@ -136,8 +147,10 @@ void handleLine()
     {
       servo1Pos = constrain(a, 0, 180);
       servo2Pos = constrain(b, 0, 180);
-      fanLeft = constrain(c, 0, 100);
-      fanRight = constrain(d, 0, 100);
+      
+      fanLeftSpeed = constrain(c, 0, 100);
+      fanRightSpeed = constrain(d, 0, 100);
+      setFanSpeed();
       myservo.write(servo1Pos);
       linkAlive = true;
       lastUpdateTime = millis();
@@ -145,6 +158,28 @@ void handleLine()
   }
 }
  
+void setFanSpeed()
+{
+  int c = 0;
+  if (fanLeftSpeed == 0)
+      {
+        c = 0;
+      }
+      else
+      {
+        c = map(fanLeftSpeed,1, 100, 51, 255);
+      } 
+      ledcWrite(fanLeft, c);
+  if (fanRightSpeed == 0)
+      {
+        c = 0;
+      }
+      else
+      {
+        c = map(fanRightSpeed,1, 100, 51, 255);
+      } 
+      ledcWrite(fanRight, c);
+}
 void recieveNumber()
 {
       if(inByte == '1')
